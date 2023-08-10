@@ -107,6 +107,8 @@
 #include <linux/sched/clock.h>
 #include <linux/tick.h>
 
+#include "gov.h"
+
 /*
  * Idle state exit latency threshold used for deciding whether or not to check
  * the time till the closest expected timer event.
@@ -114,23 +116,11 @@
 #define LATENCY_THRESHOLD_NS	(RESIDENCY_THRESHOLD_NS / 2)
 
 /*
- * If the closest timer is in this range, the governor idle state selection need
- * not be adjusted after the scheduler tick has been stopped.
- */
-#define SAFE_TIMER_RANGE_NS	(2 * TICK_NSEC)
-
-/*
  * The PULSE value is added to metrics when they grow and the DECAY_SHIFT value
  * is used for decreasing metrics on a regular basis.
  */
 #define PULSE		1024
 #define DECAY_SHIFT	3
-
-/*
- * Idle state target residency threshold used for deciding whether or not to
- * check the time till the closest expected timer event.
- */
-#define RESIDENCY_THRESHOLD_NS	(15 * NSEC_PER_USEC)
 
 /**
  * struct teo_bin - Metrics used by the TEO cpuidle governor.
