@@ -35,6 +35,7 @@ static unsigned int enable_event_log = ENABLE_EVENT_LOG;
 module_param(enable_event_log, uint, 0644);
 MODULE_PARM_DESC(enable_event_log, "enable event logging in debug buffer");
 
+#ifdef CONFIG_DEBUG_KERNEL
 #define LOGLEVEL_NONE 8
 #define LOGLEVEL_DEBUG 7
 #define LOGLEVEL_ERR 3
@@ -60,6 +61,12 @@ do {									\
 #define log_event_none(x, ...) log_event(LOGLEVEL_NONE, x, ##__VA_ARGS__)
 #define log_event_dbg(x, ...) log_event(LOGLEVEL_DEBUG, x, ##__VA_ARGS__)
 #define log_event_err(x, ...) log_event(LOGLEVEL_ERR, x, ##__VA_ARGS__)
+#else
+#define log_event(...) ((void)0)
+#define log_event_none(...) ((void)0)
+#define log_event_dbg(...) ((void)0)
+#define log_event_err(...) ((void)0)
+#endif
 
 /* Reset BAM with pipes connected */
 #define SPS_BAM_FORCE_RESET         (1UL << 11)
@@ -314,7 +321,7 @@ static struct {
 	char buf[DBG_MAX_MSG][DBG_MSG_LEN];   /* buffer */
 	unsigned int idx;   /* index */
 	rwlock_t lck;   /* lock */
-} __maybe_unused usb_bam_dbg = {
+} __maybe_unused usb_bam_dbg __maybe_unused = {
 	.idx = 0,
 	.lck = __RW_LOCK_UNLOCKED(lck)
 };
