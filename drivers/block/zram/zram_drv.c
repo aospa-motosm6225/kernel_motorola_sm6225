@@ -12,7 +12,6 @@
  *
  */
 
-#include <locale.h>
 #define KMSG_COMPONENT "zram"
 #define pr_fmt(fmt) KMSG_COMPONENT ": " fmt
 
