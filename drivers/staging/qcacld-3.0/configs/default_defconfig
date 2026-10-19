@@ -167,8 +167,8 @@ CONFIG_QCOM_TDLS := y
 
 CONFIG_WLAN_SYSFS := n
 CONFIG_WLAN_POWER_DEBUG := n
-#Enable Beacon Reception Stats
-CONFIG_FEATURE_BECN_STATS := y
+#Disable Beacon Reception Stats
+CONFIG_FEATURE_BECN_STATS := n
 endif
 
 #Disable the Export Symbol config
