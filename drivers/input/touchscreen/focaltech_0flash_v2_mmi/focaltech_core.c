@@ -1650,6 +1650,7 @@ static struct drm_panel *active_panel;
 
 static int drm_check_dt(struct device_node *np)
 {
+    int ret = -ENODEV;
     int i = 0;
     int count = 0;
     struct device_node *node = NULL;
@@ -1670,10 +1671,11 @@ static int drm_check_dt(struct device_node *np)
             active_panel = panel;
             return 0;
         }
+        if (PTR_ERR(panel) == -EPROBE_DEFER)
+            ret = -EPROBE_DEFER;
     }
 
-    FTS_ERROR("no find drm_panel");
-    return -ENODEV;
+    return ret;
 }
 
 static int drm_notifier_callback(struct notifier_block *self,
@@ -1938,8 +1940,8 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 #if defined(CONFIG_DRM_PANEL)
         ret = drm_check_dt(ts_data->dev->of_node);
         if (ret) {
-            FTS_ERROR("parse drm-panel fail");
-            return -ENODEV;
+            kfree_safe(ts_data->pdata);
+            return ret;
         }
 #endif
 #endif
@@ -2445,7 +2447,10 @@ static int fts_ts_probe(struct spi_device *spi)
 
     ret = fts_ts_probe_entry(ts_data);
     if (ret) {
-        FTS_ERROR("Touch Screen(SPI BUS) driver probe fail");
+        if (ret != -EPROBE_DEFER)
+            FTS_ERROR("Touch Screen(SPI BUS) driver probe fail");
+        spi_set_drvdata(spi, NULL);
+        fts_data = NULL;
         kfree_safe(ts_data);
         return ret;
     }
