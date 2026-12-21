@@ -2726,7 +2726,7 @@ static int sgm4154x_parse_dt(struct sgm4154x_device *sgm)
 		dev_err(sgm->dev, "%s: %d gpio get failed\n", __func__, irq_gpio);
 		return -EINVAL;
 	}
-	ret = gpio_request(irq_gpio, "sgm4154x irq pin");
+	ret = devm_gpio_request(sgm->dev, irq_gpio, "sgm4154x irq pin");
 	if (ret) {
 		dev_err(sgm->dev, "%s: %d gpio request failed\n", __func__, irq_gpio);
 		return ret;
@@ -2742,7 +2742,7 @@ static int sgm4154x_parse_dt(struct sgm4154x_device *sgm)
 	chg_en_gpio = of_get_named_gpio(sgm->dev->of_node, "sgm,chg-en-gpio", 0);
 	if (gpio_is_valid(chg_en_gpio))
 	{
-		ret = gpio_request(chg_en_gpio, "sgm4154x chg en pin");
+		ret = devm_gpio_request(sgm->dev, chg_en_gpio, "sgm4154x chg en pin");
 		if (ret) {
 			dev_err(sgm->dev, "%s: %d gpio request chg_en failed\n", __func__, chg_en_gpio);
 			return ret;
@@ -2754,7 +2754,7 @@ static int sgm4154x_parse_dt(struct sgm4154x_device *sgm)
 	sgm->wls_en_gpio = of_get_named_gpio(sgm->dev->of_node, "mmi,wls-en-gpio", 0);
 	if (gpio_is_valid(sgm->wls_en_gpio))
 	{
-		ret = gpio_request(sgm->wls_en_gpio, "mmi wls en pin");
+		ret = devm_gpio_request(sgm->dev, sgm->wls_en_gpio, "mmi wls en pin");
 		if (ret) {
 			dev_err(sgm->dev, "%s: %d gpio(wls en) request failed\n", __func__, sgm->wls_en_gpio);
 			return ret;
