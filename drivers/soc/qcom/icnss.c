@@ -1062,6 +1062,7 @@ static int icnss_driver_event_server_arrive(void *data)
 {
 	int ret = 0;
 	bool ignore_assert = false;
+	bool powered_early = false;
 
 	if (!penv)
 		return -ENODEV;
@@ -1113,6 +1114,17 @@ static int icnss_driver_event_server_arrive(void *data)
 		set_bit(ICNSS_MSA0_ASSIGNED, &penv->state);
 	}
 
+	if ((of_machine_is_compatible("qcom,khaje-rhode") ||
+	     of_machine_is_compatible("qcom,khaje-devon")) &&
+	    !test_bit(ICNSS_POWER_ON, &penv->state)) {
+		ret = icnss_hw_power_on(penv);
+		if (ret) {
+			ignore_assert = true;
+			goto err_setup_msa;
+		}
+		powered_early = true;
+	}
+
 	ret = wlfw_msa_ready_send_sync_msg(penv);
 	if (ret < 0) {
 		ignore_assert = true;
@@ -1147,6 +1159,8 @@ static int icnss_driver_event_server_arrive(void *data)
 	return ret;
 
 err_setup_msa:
+	if (powered_early)
+		icnss_hw_power_off(penv);
 	icnss_assign_msa_perm_all(penv, ICNSS_MSA_PERM_HLOS_ALL);
 	clear_bit(ICNSS_MSA0_ASSIGNED, &penv->state);
 fail:
